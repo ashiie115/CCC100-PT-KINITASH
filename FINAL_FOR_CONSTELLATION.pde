@@ -15,21 +15,27 @@ String titleText = "Click a zodiac preview for a guide, then connect the stars!"
 String helpText = "Click preview for guide  |  Click stars to connect  |  [C] Clear  |  [R] Reset";
 
 float[] starX = {
-  115, 195, 245, 275,
-  360, 425, 375, 485, 545,
-  635, 620, 645, 745, 765, 730,
-  145, 205, 185, 255, 305,
-  395, 525, 515, 465, 485, 535,
-  655, 725, 765, 815, 875, 895
+  // ARIES: curved ram horns and head
+  135, 165, 225, 255,
+  // TAURUS: horns, head, and lower face
+  365, 405, 465, 515, 545,
+  // GEMINI: two upright twins
+  635, 655, 675, 735, 755, 775,
+  // CANCER: claws, shell, and legs
+  145, 185, 225, 265, 305,
+  // LEO: head, back, body, and tail
+  395, 435, 475, 515, 535, 495,
+  // SCORPIO: pincers at left, body across, raised tail at right
+  655, 700, 745, 790, 835, 875
 };
 
 float[] starY = {
-  165, 180, 200, 235,
-  155, 210, 245, 245, 280,
-  155, 215, 265, 255, 205, 165,
-  340, 405, 475, 425, 445,
-  455, 435, 385, 375, 335, 345,
-  340, 365, 415, 455, 450, 415
+  205, 170, 170, 205,
+  180, 215, 215, 180, 255,
+  165, 215, 265, 265, 215, 165,
+  385, 365, 385, 425, 455,
+  405, 365, 355, 385, 425, 450,
+  415, 390, 405, 415, 375, 335
 };
 
 boolean[] connected = new boolean[starX.length];
@@ -74,19 +80,19 @@ int[][] zodiacStars = {
 
 int[][] lineA = {
   {0, 1, 2},
-  {4, 6, 5, 7},
+  {4, 5, 6, 6},
   {9, 10, 11, 12, 13, 14, 10},
-  {15, 16, 16, 18},
-  {20, 21, 22, 22, 23, 24},
+  {15, 16, 17, 18},
+  {20, 21, 22, 23, 24},
   {26, 27, 28, 29, 30}
 };
 
 int[][] lineB = {
   {1, 2, 3},
-  {5, 5, 7, 8},
+  {5, 6, 7, 8},
   {10, 11, 12, 13, 14, 9, 13},
   {16, 17, 18, 19},
-  {21, 22, 20, 23, 24, 25},
+  {21, 22, 23, 24, 25},
   {27, 28, 29, 30, 31}
 };
 
@@ -98,22 +104,17 @@ int hoveredStar = -1;
 PFont headerFont;
 PFont bodyFont;
 
-// UNDO AND REDO VARIABLES
 int[] clickHistory = new int[300];
 int historyCount = 0;
 int historyPosition = 0;
 
-
-// SETUP
 void setup() {
   size(1040, 680);
-  headerFont = createFont("Georgia Italic", 22);
+  headerFont = createFont("Alex Brush", 22);
   bodyFont = createFont("SansSerif", 13);
   makeBgStars();
 }
-
-
-// MAIN DRAW LOOP
+// MAO NI ANG MAIN DRAW LOOP PRA DILI NA MAG ERROR AFTERWARDS
 void draw() {
   background(12, 17, 42);
   hoveredStar = findStarAt(mouseX, mouseY);
@@ -128,7 +129,7 @@ void draw() {
 
   drawPlayerLines();
 
-  // Show the real-world animal/person outline after discovery.
+  // Ipakita ang animals after sa connections like na discover.
   for (int i = 0; i < discovered.length; i++) {
     if (discovered[i]) {
       drawRealForm(i);
@@ -140,8 +141,6 @@ void draw() {
   drawFooter();
 }
 
-
-// GENERATE BACKGROUND STARS
 void makeBgStars() {
   for (int i = 0; i < bgStarCount; i++) {
     bgX[i] = random(width);
@@ -151,8 +150,6 @@ void makeBgStars() {
   }
 }
 
-
-// DRAW MOVING BACKGROUND STARS
 void drawBgStars() {
   noStroke();
 
@@ -175,15 +172,12 @@ void drawBgStars() {
   }
 }
 
-
-// DRAW HEADER
 void drawHeader() {
   noStroke();
   fill(235, 225, 255);
   textFont(headerFont);
   textAlign(CENTER, TOP);
   text(titleText, width / 2, 16);
-
   fill(255, 232, 165);
   textFont(bodyFont);
   textAlign(RIGHT, TOP);
@@ -214,8 +208,6 @@ void drawFactBanner() {
   text(zodiacFacts[activeFact], 128, 95, width - 256, 34);
 }
 
-
-// DRAW SELECTED CONSTELLATION GUIDE
 void drawSelectedGuide(int idx) {
   stroke(175, 215, 255, 75);
   strokeWeight(2);
@@ -228,20 +220,51 @@ void drawSelectedGuide(int idx) {
   }
 }
 
-
-// DRAW PLAYER CONNECTIONS
 void drawPlayerLines() {
   stroke(160, 215, 255);
   strokeWeight(3);
 
+  //Draw lng ang connection nga wapa na complete
   for (int i = 0; i < lineCount; i++) {
     int a = lineStart[i];
     int b = lineEnd[i];
 
-    line(starX[a], starY[a], starX[b], starY[b]);
+    if (!belongsToDiscoveredZodiac(a) &&
+        !belongsToDiscoveredZodiac(b)) {
+      line(starX[a], starY[a], starX[b], starY[b]);
+    }
+  }
+  //After ma finish og connect sa constellation ma draw ang correct niya
+  stroke(255, 218, 145);
+  strokeWeight(3);
+
+  for (int z = 0; z < discovered.length; z++) {
+    if (discovered[z]) {
+      for (int i = 0; i < lineA[z].length; i++) {
+        int a = lineA[z][i];
+        int b = lineB[z][i];
+
+        line(starX[a], starY[a], starX[b], starY[b]);
+      }
+    }
   }
 }
+//Check lng if na discover naba ni nga star
+boolean belongsToDiscoveredZodiac(int star) {
+  for (int z = 0; z < discovered.length; z++) {
+    if (discovered[z]) {
+      int[] list = zodiacStars[z];
 
+      for (int i = 0; i < list.length; i++) {
+        if (list[i] == star) {
+          return true;
+        }
+      }
+    }
+  }
+
+  return false;
+}
 
 // DRAW MAIN STARS
 void drawStars() {
@@ -254,12 +277,14 @@ void drawStars() {
 
       fill(205, 242, 255);
       ellipse(starX[i], starY[i], 14, 14);
+
     } else if (i == hoveredStar) {
       fill(255, 235, 160, 95);
       ellipse(starX[i], starY[i], 28, 28);
 
       fill(255, 248, 210);
       ellipse(starX[i], starY[i], 13, 13);
+
     } else {
       fill(255, 244, 195, 50);
       ellipse(starX[i], starY[i], 22, 22);
@@ -270,8 +295,6 @@ void drawStars() {
   }
 }
 
-
-// DRAW ZODIAC PREVIEW CARDS
 void drawPreviewCards() {
   int count = zodiacNames.length;
   float gap = 12;
@@ -288,10 +311,12 @@ void drawPreviewCards() {
       fill(38, 56, 112, 245);
       stroke(255, 232, 165);
       strokeWeight(2);
+
     } else if (discovered[i]) {
       fill(24, 42, 76, 230);
       stroke(150, 235, 205);
       strokeWeight(1.5);
+
     } else {
       fill(18, 26, 56, 215);
       stroke(110, 140, 200, 140);
@@ -299,7 +324,6 @@ void drawPreviewCards() {
     }
 
     rect(x, cardY, cardW, cardH, 8);
-
     noStroke();
     fill(discovered[i] ? color(175, 245, 215) : color(230, 238, 255));
     textSize(13);
@@ -310,8 +334,10 @@ void drawPreviewCards() {
 
     if (i == selectedGuide) {
       text("Guide shown", x + 9, cardY + 35);
+
     } else if (discovered[i]) {
       text("Discovered", x + 9, cardY + 35);
+
     } else {
       text("Click for guide", x + 9, cardY + 35);
     }
@@ -320,8 +346,6 @@ void drawPreviewCards() {
   }
 }
 
-
-// DRAW MINIATURE CONSTELLATION PATTERN
 void drawMiniPattern(int idx, float bx, float by, float bw, float bh) {
   int[] list = zodiacStars[idx];
 
@@ -352,7 +376,6 @@ void drawMiniPattern(int idx, float bx, float by, float bw, float bh) {
 
     float x1 = bx + ((starX[s1] - minX) / spanX) * bw;
     float y1 = by + ((starY[s1] - minY) / spanY) * bh;
-
     float x2 = bx + ((starX[s2] - minX) / spanX) * bw;
     float y2 = by + ((starY[s2] - minY) / spanY) * bh;
 
@@ -364,7 +387,6 @@ void drawMiniPattern(int idx, float bx, float by, float bw, float bh) {
 
   for (int i = 0; i < list.length; i++) {
     int s = list[i];
-
     float px = bx + ((starX[s] - minX) / spanX) * bw;
     float py = by + ((starY[s] - minY) / spanY) * bh;
 
@@ -391,12 +413,10 @@ void drawFooter() {
   stroke(130, 165, 210);
   strokeWeight(1);
   rect(800, 490, 90, 30, 6);
-
   fill(255);
   textAlign(CENTER, CENTER);
   text("Undo", 845, 505);
 
-  // Redo button
   if (historyPosition < historyCount) {
     fill(50, 75, 125);
   } else {
@@ -408,13 +428,9 @@ void drawFooter() {
 
   fill(255);
   text("Redo", 945, 505);
-
   textAlign(LEFT, BASELINE);
 }
 
-
-
-// DRAW THE REAL-WORLD CONSTELLATION FORM AFTER DISCOVERY
 void drawRealForm(int idx) {
   int[] list = zodiacStars[idx];
 
@@ -430,126 +446,133 @@ void drawRealForm(int idx) {
     maxY = max(maxY, starY[list[i]]);
   }
 
-  // Add room around the star pattern for the illustration.
-  float x = minX - 12;
-  float y = minY - 12;
-  float w = max(maxX - minX + 24, 1);
-  float h = max(maxY - minY + 24, 1);
+  float x = minX - 18;
+  float y = minY - 18;
+  float w = max(maxX - minX + 36, 1);
+  float h = max(maxY - minY + 36, 1);
 
   pushStyle();
   noFill();
-  stroke(255, 218, 145, 190);
+  stroke(255, 218, 145, 205);
   strokeWeight(2.2);
   strokeJoin(ROUND);
   strokeCap(ROUND);
 
-  // Each path uses coordinates from 0 to 1 within the constellation area.
   if (idx == 0) {
-    // ARIES: ram head, curled horns, ears.
-    drawFormPath(x, y, w, h, new float[] {
-      0.28, 0.25, 0.20, 0.12, 0.12, 0.04, 0.25, 0.10,
-      0.38, 0.22, 0.50, 0.34, 0.62, 0.22, 0.75, 0.10,
-      0.88, 0.04, 0.88, 0.13, 0.80, 0.25, 0.70, 0.30,
-      0.68, 0.55, 0.58, 0.75, 0.50, 0.88, 0.42, 0.75,
-      0.32, 0.55, 0.28, 0.25
-      });
-    drawFormLine(x, y, w, h, 0.30, 0.38, 0.12, 0.48);
-    drawFormLine(x, y, w, h, 0.70, 0.38, 0.88, 0.48);
-    drawFormLine(x, y, w, h, 0.40, 0.55, 0.46, 0.58);
-    drawFormLine(x, y, w, h, 0.54, 0.58, 0.60, 0.55);
+    // ARIES: curled horns lead into a ram's face.
+    drawFormPath(x,y,w,h,new float[] {
+      0.50,0.48, 0.38,0.40, 0.25,0.28, 0.12,0.12,
+      0.08,0.30, 0.20,0.48, 0.35,0.54,
+      0.50,0.82, 0.65,0.54, 0.80,0.48,
+      0.92,0.30, 0.88,0.12, 0.75,0.28,
+      0.62,0.40, 0.50,0.48
+    });
+    drawFormLine(x,y,w,h,0.40,0.62,0.46,0.65);
+    drawFormLine(x,y,w,h,0.54,0.65,0.60,0.62);
   } else if (idx == 1) {
-    // TAURUS: bull head, horns, ears, and broad face.
-    drawFormPath(x, y, w, h, new float[] {
-      0.30, 0.30, 0.18, 0.12, 0.08, 0.08, 0.15, 0.34,
-      0.28, 0.43, 0.35, 0.72, 0.50, 0.92, 0.65, 0.72,
-      0.72, 0.43, 0.85, 0.34, 0.92, 0.08, 0.82, 0.12,
-      0.70, 0.30, 0.50, 0.38, 0.30, 0.30
-      });
-    drawFormLine(x, y, w, h, 0.28, 0.43, 0.12, 0.52);
-    drawFormLine(x, y, w, h, 0.72, 0.43, 0.88, 0.52);
-    drawFormLine(x, y, w, h, 0.38, 0.56, 0.44, 0.58);
-    drawFormLine(x, y, w, h, 0.56, 0.58, 0.62, 0.56);
-    drawFormLine(x, y, w, h, 0.43, 0.75, 0.57, 0.75);
+    // TAURUS: wide horns, ears, and a strong bull face.
+    drawFormPath(x,y,w,h,new float[] {
+      0.50,0.42, 0.34,0.32, 0.20,0.10, 0.08,0.08,
+      0.14,0.38, 0.30,0.48, 0.38,0.72,
+      0.50,0.92, 0.62,0.72, 0.70,0.48,
+      0.86,0.38, 0.92,0.08, 0.80,0.10,
+      0.66,0.32, 0.50,0.42
+    });
+    drawFormLine(x,y,w,h,0.34,0.54,0.44,0.58);
+    drawFormLine(x,y,w,h,0.56,0.58,0.66,0.54);
+    drawFormLine(x,y,w,h,0.43,0.76,0.57,0.76);
   } else if (idx == 2) {
-    // GEMINI: two simplified standing twin figures.
-    drawFormPath(x, y, w, h, new float[] {
-      0.18, 0.25, 0.18, 0.10, 0.30, 0.04, 0.42, 0.10,
-      0.42, 0.25, 0.34, 0.34, 0.30, 0.48, 0.20, 0.62,
-      0.12, 0.90, 0.30, 0.90, 0.36, 0.64, 0.42, 0.48
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.58, 0.25, 0.58, 0.10, 0.70, 0.04, 0.82, 0.10,
-      0.82, 0.25, 0.74, 0.34, 0.70, 0.48, 0.60, 0.62,
-      0.52, 0.90, 0.70, 0.90, 0.76, 0.64, 0.82, 0.48
-      });
-    drawFormLine(x, y, w, h, 0.34, 0.45, 0.66, 0.45);
-    drawFormLine(x, y, w, h, 0.34, 0.60, 0.66, 0.60);
+    // GEMINI: two upright twins with linked arms and long legs.
+    drawFormPath(x,y,w,h,new float[] {
+      0.18,0.26, 0.18,0.10, 0.30,0.04, 0.42,0.10,
+      0.42,0.26, 0.34,0.36, 0.30,0.58,
+      0.20,0.94, 0.38,0.94, 0.44,0.60, 0.48,0.42
+    });
+    drawFormPath(x,y,w,h,new float[] {
+      0.52,0.42, 0.56,0.26, 0.56,0.10, 0.68,0.04,
+      0.80,0.10, 0.80,0.26, 0.72,0.36,
+      0.68,0.58, 0.62,0.94, 0.80,0.94,
+      0.78,0.58, 0.74,0.36
+    });
+    drawFormLine(x,y,w,h,0.34,0.48,0.66,0.48);
   } else if (idx == 3) {
-    // CANCER: crab shell, claws, and legs.
-    drawFormPath(x, y, w, h, new float[] {
-      0.28, 0.35, 0.35, 0.20, 0.50, 0.16, 0.65, 0.20,
-      0.72, 0.35, 0.70, 0.58, 0.60, 0.72, 0.40, 0.72,
-      0.30, 0.58, 0.28, 0.35
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.28, 0.38, 0.12, 0.25, 0.06, 0.12, 0.18, 0.10,
-      0.30, 0.28
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.72, 0.38, 0.88, 0.25, 0.94, 0.12, 0.82, 0.10,
-      0.70, 0.28
-      });
-    drawFormLine(x, y, w, h, 0.36, 0.65, 0.20, 0.88);
-    drawFormLine(x, y, w, h, 0.46, 0.70, 0.40, 0.96);
-    drawFormLine(x, y, w, h, 0.64, 0.65, 0.80, 0.88);
-    drawFormLine(x, y, w, h, 0.54, 0.70, 0.60, 0.96);
+    // CANCER: broad shell, two claws, and four legs.
+    drawFormPath(x,y,w,h,new float[] {
+      0.28,0.38, 0.36,0.20, 0.50,0.14, 0.64,0.20,
+      0.72,0.38, 0.68,0.62, 0.50,0.76,
+      0.32,0.62, 0.28,0.38
+    });
+    drawFormPath(x,y,w,h,new float[] {
+      0.30,0.40, 0.16,0.28, 0.06,0.12,
+      0.18,0.08, 0.30,0.24
+    });
+    drawFormPath(x,y,w,h,new float[] {
+      0.70,0.40, 0.84,0.28, 0.94,0.12,
+      0.82,0.08, 0.70,0.24
+    });
+    drawFormLine(x,y,w,h,0.34,0.62,0.18,0.86);
+    drawFormLine(x,y,w,h,0.44,0.70,0.38,0.98);
+    drawFormLine(x,y,w,h,0.56,0.70,0.62,0.98);
+    drawFormLine(x,y,w,h,0.66,0.62,0.82,0.86);
   } else if (idx == 4) {
-    // LEO: lion's mane, face, body, legs, and tail.
-    drawFormPath(x, y, w, h, new float[] {
-      0.18, 0.34, 0.12, 0.18, 0.25, 0.08, 0.38, 0.12,
-      0.50, 0.04, 0.62, 0.12, 0.76, 0.08, 0.88, 0.22,
-      0.82, 0.38, 0.72, 0.50, 0.62, 0.58, 0.38, 0.58,
-      0.28, 0.50, 0.18, 0.34
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.34, 0.32, 0.42, 0.22, 0.58, 0.22, 0.66, 0.32,
-      0.62, 0.48, 0.50, 0.54, 0.38, 0.48, 0.34, 0.32
-      });
-    drawFormLine(x, y, w, h, 0.30, 0.58, 0.25, 0.82);
-    drawFormLine(x, y, w, h, 0.42, 0.58, 0.42, 0.88);
-    drawFormLine(x, y, w, h, 0.62, 0.58, 0.66, 0.88);
-    drawFormLine(x, y, w, h, 0.72, 0.55, 0.82, 0.78);
-    drawFormPath(x, y, w, h, new float[] {
-      0.72, 0.58, 0.90, 0.68, 0.96, 0.56, 0.92, 0.48
-      });
+    // LEO: mane and face at the front, long body and curved tail.
+    drawFormPath(x,y,w,h,new float[] {
+      0.18,0.40, 0.10,0.22, 0.24,0.08, 0.38,0.12,
+      0.50,0.02, 0.64,0.12, 0.80,0.08,
+      0.92,0.24, 0.84,0.44, 0.72,0.56,
+      0.52,0.62, 0.32,0.58, 0.18,0.40
+    });
+    drawFormPath(x,y,w,h,new float[] {
+      0.34,0.30, 0.42,0.22, 0.58,0.22,
+      0.66,0.32, 0.62,0.48, 0.50,0.54,
+      0.38,0.48, 0.34,0.30
+    });
+    drawFormLine(x,y,w,h,0.32,0.60,0.26,0.88);
+    drawFormLine(x,y,w,h,0.44,0.62,0.42,0.92);
+    drawFormLine(x,y,w,h,0.62,0.60,0.66,0.90);
+    drawFormLine(x,y,w,h,0.72,0.56,0.82,0.82);
+    drawFormPath(x,y,w,h,new float[] {
+      0.78,0.60, 0.92,0.72, 0.98,0.56, 0.94,0.46
+    });
   } else if (idx == 5) {
-    // SCORPIO: pincers, segmented body, curved tail, and stinger.
-    drawFormPath(x, y, w, h, new float[] {
-      0.22, 0.38, 0.10, 0.24, 0.04, 0.10, 0.20, 0.16,
-      0.32, 0.34
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.78, 0.38, 0.90, 0.24, 0.96, 0.10, 0.80, 0.16,
-      0.68, 0.34
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.28, 0.42, 0.40, 0.32, 0.58, 0.32, 0.72, 0.42,
-      0.66, 0.62, 0.50, 0.72, 0.34, 0.62, 0.28, 0.42
-      });
-    drawFormPath(x, y, w, h, new float[] {
-      0.62, 0.55, 0.76, 0.68, 0.84, 0.78, 0.82, 0.90,
-      0.70, 0.98
-      });
-    drawFormLine(x, y, w, h, 0.36, 0.58, 0.20, 0.82);
-    drawFormLine(x, y, w, h, 0.44, 0.68, 0.38, 0.94);
-    drawFormLine(x, y, w, h, 0.58, 0.68, 0.64, 0.94);
-    drawFormLine(x, y, w, h, 0.66, 0.58, 0.82, 0.82);
+    // SCORPIO: horizontal scorpion, pincers on the left and raised stinger on the right.
+    // Upper pincer
+    drawFormPath(x,y,w,h,new float[] {
+      0.27,0.48, 0.16,0.30, 0.05,0.18,
+      0.10,0.08, 0.24,0.20, 0.34,0.42
+    });
+    // Lower pincer
+    drawFormPath(x,y,w,h,new float[] {
+      0.27,0.54, 0.16,0.72, 0.05,0.84,
+      0.10,0.94, 0.24,0.82, 0.34,0.60
+    });
+    // Long segmented body
+    drawFormPath(x,y,w,h,new float[] {
+      0.28,0.42, 0.40,0.34, 0.54,0.34,
+      0.68,0.40, 0.72,0.54, 0.68,0.68,
+      0.54,0.74, 0.40,0.70, 0.28,0.62,
+      0.28,0.42
+    });
+    drawFormLine(x,y,w,h,0.40,0.36,0.40,0.68);
+    drawFormLine(x,y,w,h,0.53,0.35,0.53,0.72);
+    drawFormLine(x,y,w,h,0.65,0.40,0.65,0.68);
+    // Legs beneath the body
+    drawFormLine(x,y,w,h,0.38,0.66,0.30,0.90);
+    drawFormLine(x,y,w,h,0.48,0.72,0.45,0.98);
+    drawFormLine(x,y,w,h,0.58,0.72,0.63,0.96);
+    drawFormLine(x,y,w,h,0.67,0.64,0.78,0.86);
+    // Curved tail rising over the right side
+    drawFormPath(x,y,w,h,new float[] {
+      0.68,0.44, 0.78,0.34, 0.86,0.22,
+      0.90,0.08, 0.84,0.02
+    });
+    // Stinger tip
+    drawFormLine(x,y,w,h,0.84,0.02,0.98,0.00);
   }
 
   popStyle();
 }
 
-// DRAW ONE CONNECTED OUTLINE PATH USING NORMALIZED COORDINATES.
 void drawFormPath(float x, float y, float w, float h, float[] points) {
   beginShape();
   for (int i = 0; i < points.length; i += 2) {
@@ -558,14 +581,11 @@ void drawFormPath(float x, float y, float w, float h, float[] points) {
   endShape();
 }
 
-// DRAW ONE DETAIL LINE USING NORMALIZED COORDINATES.
 void drawFormLine(float x, float y, float w, float h,
-  float x1, float y1, float x2, float y2) {
+                  float x1, float y1, float x2, float y2) {
   line(x + x1 * w, y + y1 * h, x + x2 * w, y + y2 * h);
 }
 
-
-// FIND STAR UNDER MOUSE POINTER
 int findStarAt(float mx, float my) {
   for (int i = 0; i < starX.length; i++) {
     if (dist(mx, my, starX[i], starY[i]) < 18) {
@@ -576,8 +596,6 @@ int findStarAt(float mx, float my) {
   return -1;
 }
 
-
-// COUNT DISCOVERED CONSTELLATIONS
 int countDiscovered() {
   int total = 0;
 
@@ -590,8 +608,6 @@ int countDiscovered() {
   return total;
 }
 
-
-// CHECK IF ALL STARS OF A ZODIAC ARE CONNECTED
 boolean allZodiacConnected(int idx) {
   int[] list = zodiacStars[idx];
 
@@ -603,9 +619,6 @@ boolean allZodiacConnected(int idx) {
 
   return true;
 }
-
-
-// CHECK IF A STAR BELONGS TO AN ALREADY DISCOVERED ZODIAC
 boolean isStarLocked(int star) {
   for (int i = 0; i < zodiacStars.length; i++) {
 
@@ -623,8 +636,6 @@ boolean isStarLocked(int star) {
   return false;
 }
 
-
-// CHECK CONSTELLATION DISCOVERIES
 void checkMatches() {
   activeFact = -1;
 
@@ -637,8 +648,6 @@ void checkMatches() {
   }
 }
 
-
-// APPLY ONE STAR CLICK
 void applyStarClick(int clicked) {
 
   if (connected[clicked] || isStarLocked(clicked)) {
@@ -648,8 +657,8 @@ void applyStarClick(int clicked) {
   connected[clicked] = true;
 
   if (lastClickedStar != -1 &&
-    lastClickedStar != clicked &&
-    lineCount < lineStart.length) {
+      lastClickedStar != clicked &&
+      lineCount < lineStart.length) {
 
     lineStart[lineCount] = lastClickedStar;
     lineEnd[lineCount] = clicked;
@@ -659,18 +668,12 @@ void applyStarClick(int clicked) {
   lastClickedStar = clicked;
 
   checkMatches();
-
-  // Stop the connection chain when its constellation is discovered.
   if (isStarLocked(clicked)) {
     lastClickedStar = -1;
   }
 }
 
-
-// RECORD PLAYER ACTION
 void recordClick(int clicked) {
-
-  // Remove redo history when a new action is performed.
   if (historyPosition < historyCount) {
     historyCount = historyPosition;
   }
@@ -685,8 +688,6 @@ void recordClick(int clicked) {
   }
 }
 
-
-// REBUILD GAME STATE AFTER UNDO/REDO
 void rebuildGameState() {
 
   for (int i = 0; i < connected.length; i++) {
@@ -701,14 +702,11 @@ void rebuildGameState() {
   lastClickedStar = -1;
   activeFact = -1;
 
-  // Replay all remaining player actions.
   for (int i = 0; i < historyPosition; i++) {
     applyStarClick(clickHistory[i]);
   }
 }
 
-
-// UNDO LAST ACTION
 void undoMove() {
   if (historyPosition > 0) {
     historyPosition--;
@@ -716,8 +714,6 @@ void undoMove() {
   }
 }
 
-
-// REDO LAST UNDONE ACTION
 void redoMove() {
   if (historyPosition < historyCount) {
     historyPosition++;
@@ -725,8 +721,6 @@ void redoMove() {
   }
 }
 
-
-// CLEAR ALL CONNECTIONS
 void clearLines() {
   lineCount = 0;
   lastClickedStar = -1;
@@ -744,37 +738,30 @@ void clearLines() {
   }
 }
 
-
-// RESET ENTIRE APPLICATION PROGRESS
 void resetAll() {
   clearLines();
   selectedGuide = -1;
 }
 
-
-// MOUSE CLICK INTERACTION
 void mousePressed() {
 
   // UNDO BUTTON
   if (mouseX >= 800 && mouseX <= 890 &&
-    mouseY >= 490 && mouseY <= 520) {
+      mouseY >= 490 && mouseY <= 520) {
     undoMove();
     return;
   }
 
-  // REDO BUTTON
   if (mouseX >= 900 && mouseX <= 990 &&
-    mouseY >= 490 && mouseY <= 520) {
+      mouseY >= 490 && mouseY <= 520) {
     redoMove();
     return;
   }
 
-  // MAIN STAR CLICK
   int clicked = findStarAt(mouseX, mouseY);
 
   if (clicked != -1) {
 
-    // Do not allow clicking an already connected or completed star.
     if (connected[clicked] || isStarLocked(clicked)) {
       return;
     }
@@ -783,7 +770,6 @@ void mousePressed() {
     return;
   }
 
-  // ZODIAC PREVIEW CARD CLICK
   int count = zodiacNames.length;
   float gap = 12;
   float cardW = (width - 40 - gap * (count - 1)) / count;
@@ -794,7 +780,7 @@ void mousePressed() {
     float x = 20 + i * (cardW + gap);
 
     if (mouseX >= x && mouseX <= x + cardW &&
-      mouseY >= cardY && mouseY <= cardY + cardH) {
+        mouseY >= cardY && mouseY <= cardY + cardH) {
 
       selectedGuide = i;
 
@@ -807,12 +793,11 @@ void mousePressed() {
   }
 }
 
-
-// KEYBOARD CONTROLS
 void keyPressed() {
 
   if (key == 'c' || key == 'C') {
     clearLines();
+
   } else if (key == 'r' || key == 'R') {
     resetAll();
   }
