@@ -1,3 +1,13 @@
+Project Title: Constellations
+Group Name: KINITASH
+Members: Rodriguez, Kenneth R. & Mendoza, Ashlee Khan P.
+Date: December 15, 2026
+Description: Interactive learning about the stars.
+How to Use: A user picks a constellation or zodiac sign by clicking one of the previews at the bottom,
+follow the previews and after following the preview it reads the origin/fun-fact about that particular constellation
+or zodiac.
+AI-Use Statement: [With the assistance of AI tools, we used gemini and claude.
+
 # CONSTELLATION
 An interactive sky map where users follow the guides, connect stars to trace shapes, and learn about them.
 
