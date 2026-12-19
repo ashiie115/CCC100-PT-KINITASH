@@ -65,7 +65,7 @@ int countStatus(int target) {
 String getStatusLabel(int code) {
   if (code == 0)      return "Present";
   else if (code == 1) return "Late";
-  else                return "Absent";
+  else return "Absent";
 }
 
 void mousePressed() {
@@ -73,7 +73,7 @@ void mousePressed() {
     int y = 95 + i * 50;
     if (mouseX >= 30 && mouseX <= 510 && mouseY >= y && mouseY <= y + 40) {
       if (status[i] < 2) status[i]++;
-      else               status[i] = 0;
+      else status[i] = 0;
     }
   }
 }
