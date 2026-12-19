@@ -9,7 +9,7 @@
  */
 
 String[] names = {"Ash", "Eun", "Dan", "Myke", "Shy", "Ken"};
-int[] status   = {0, 0, 0, 0, 0, 0};   // 0 = Present, 1 = Late, 2 = Absent
+int[] status   = {0, 0, 0, 0, 0, 0}; 
 
 void setup() {
   size(540, 460);                      
@@ -47,13 +47,11 @@ void draw() {
     text(getStatusLabel(status[i]), 410, y + 26);
   }
 
-  // 4. On-screen instructions
   fill(100);
   textSize(13);
   text("Click a student to change status | Press 'R' to reset all to Present", 30, 430);
 }
 
-// --- Custom Function 1: Counts how many students have a given status ---
 int countStatus(int target) {
   int total = 0;
   for (int i = 0; i < status.length; i++) {
@@ -64,14 +62,12 @@ int countStatus(int target) {
   return total;
 }
 
-// --- Custom Function 2: Converts status number into a word ---
 String getStatusLabel(int code) {
   if (code == 0)      return "Present";
   else if (code == 1) return "Late";
   else                return "Absent";
 }
 
-// --- Input 1: Mouse Click cycles status (0 -> 1 -> 2 -> 0) ---
 void mousePressed() {
   for (int i = 0; i < names.length; i++) {
     int y = 95 + i * 50;
@@ -82,7 +78,6 @@ void mousePressed() {
   }
 }
 
-// --- Input 2: Keyboard 'R' resets everyone back to Present (0) ---
 void keyPressed() {
   if (key == 'r' || key == 'R') {
     for (int i = 0; i < status.length; i++) {
